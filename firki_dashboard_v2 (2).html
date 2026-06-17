@@ -1,0 +1,856 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Firki Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Source+Sans+Pro:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+/* ── RESET & BASE ── */
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  font-family:'Source Sans Pro',sans-serif;
+  background:#f0efe6;
+  color:#30302F;
+  min-height:100vh;
+}
+a{text-decoration:none;color:inherit;}
+
+/* ── BRAND TOKENS ── */
+:root{
+  --teal:#00B3C8;
+  --teal-dark:#0098ab;
+  --teal-light:#e0f6fa;
+  --mint:#5CC09F;
+  --charcoal:#30302F;
+  --cream:#F2F1E2;
+  --yellow:#FFD060;
+  --coral:#F05C4E;
+  --white:#FFFFFF;
+  --border:#e2e0d6;
+  --shadow:0 2px 8px rgba(0,0,0,0.07);
+  --shadow-sm:0 1px 4px rgba(0,0,0,0.06);
+  --r:14px;
+  --r-sm:10px;
+}
+
+/* ── LAYOUT SHELL ── */
+.shell{display:flex;min-height:100vh;}
+
+/* ── SIDEBAR ── */
+.sidebar{
+  width:230px;min-height:100vh;
+  background:var(--charcoal);
+  display:flex;flex-direction:column;
+  position:sticky;top:0;height:100vh;
+  flex-shrink:0;z-index:10;
+}
+.sidebar-brand{
+  padding:22px 18px 18px;
+  border-bottom:1px solid rgba(255,255,255,0.09);
+  display:flex;align-items:center;gap:11px;
+}
+.brand-mark{
+  width:42px;height:42px;border-radius:50%;
+  background:var(--teal);
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Barlow Condensed',sans-serif;
+  font-size:16px;font-weight:800;color:#fff;
+  letter-spacing:-0.5px;flex-shrink:0;
+}
+.brand-text{
+  font-family:'Barlow Condensed',sans-serif;
+  font-size:14px;font-weight:800;color:#fff;
+  text-transform:uppercase;letter-spacing:0.3px;line-height:1.15;
+}
+.brand-text small{display:block;font-size:10px;color:var(--teal);font-weight:700;letter-spacing:0.5px;}
+.sidebar-nav{flex:1;padding:14px 0;}
+.nav-link{
+  display:flex;align-items:center;gap:11px;
+  padding:11px 20px;
+  color:rgba(255,255,255,0.58);
+  font-size:14px;font-weight:600;
+  border-left:3px solid transparent;
+  transition:all 0.15s;
+}
+.nav-link:hover{color:#fff;background:rgba(255,255,255,0.06);}
+.nav-link.active{
+  color:#fff;
+  background:rgba(0,179,200,0.14);
+  border-left-color:var(--teal);
+}
+.nav-link i{width:16px;font-size:14px;text-align:center;}
+.sidebar-bottom{
+  padding:14px 18px;
+  border-top:1px solid rgba(255,255,255,0.09);
+  display:flex;align-items:center;gap:10px;
+}
+.user-avatar{
+  width:36px;height:36px;border-radius:50%;
+  background:var(--teal);
+  display:flex;align-items:center;justify-content:center;
+  font-weight:700;font-size:13px;color:#fff;flex-shrink:0;
+}
+.user-info .name{font-size:13px;font-weight:700;color:#fff;}
+.user-info .role{font-size:11px;color:rgba(255,255,255,0.45);}
+
+/* ── MAIN SCROLL AREA ── */
+.main{flex:1;overflow-x:hidden;padding:24px 24px 40px;}
+
+/* ── TOP GREETING BAR ── */
+.topbar{
+  display:flex;align-items:center;justify-content:space-between;
+  margin-bottom:18px;
+}
+.greeting{
+  font-family:'Barlow Condensed',sans-serif;
+  font-size:30px;font-weight:800;
+  text-transform:uppercase;letter-spacing:0.3px;
+  color:var(--charcoal);
+}
+.greeting em{color:var(--teal);font-style:normal;}
+.topbar-icons{display:flex;gap:8px;}
+.icon-btn{
+  width:38px;height:38px;border-radius:50%;
+  border:1.5px solid var(--border);
+  background:#fff;
+  display:flex;align-items:center;justify-content:center;
+  color:#888;cursor:pointer;font-size:14px;
+  transition:all 0.15s;
+}
+.icon-btn:hover{border-color:var(--teal);color:var(--teal);}
+
+/* ══════════════════════════════════════
+   HERO WELCOME BANNER  (original style)
+══════════════════════════════════════ */
+.hero-banner{
+  background:linear-gradient(135deg, #00B3C8 0%, #0098ab 55%, #007a8c 100%);
+  border-radius:var(--r);
+  padding:24px 24px 20px;
+  margin-bottom:18px;
+  position:relative;
+  overflow:hidden;
+}
+.hero-banner::before{
+  content:'';
+  position:absolute;top:-40px;right:-40px;
+  width:200px;height:200px;
+  border-radius:50%;
+  background:rgba(255,255,255,0.07);
+  pointer-events:none;
+}
+.hero-banner::after{
+  content:'';
+  position:absolute;bottom:-60px;right:80px;
+  width:160px;height:160px;
+  border-radius:50%;
+  background:rgba(255,255,255,0.05);
+  pointer-events:none;
+}
+.hero-top{
+  display:flex;align-items:flex-start;justify-content:space-between;
+  gap:16px;
+  margin-bottom:20px;
+}
+.hero-text .hero-heading{
+  font-family:'Barlow Condensed',sans-serif;
+  font-size:28px;font-weight:800;
+  text-transform:uppercase;letter-spacing:0.3px;
+  color:#fff;margin-bottom:6px;line-height:1.1;
+}
+.hero-text .hero-sub{
+  font-size:14px;color:rgba(255,255,255,0.88);
+  line-height:1.55;max-width:500px;
+}
+.hero-quote{
+  background:rgba(255,255,255,0.13);
+  border-radius:var(--r-sm);
+  border-left:3px solid rgba(255,255,255,0.5);
+  padding:12px 14px;
+  max-width:260px;
+  flex-shrink:0;
+}
+.hero-quote blockquote{
+  font-style:italic;
+  font-size:13px;
+  color:rgba(255,255,255,0.95);
+  line-height:1.5;
+}
+.hero-quote cite{
+  display:block;margin-top:6px;
+  font-size:12px;font-style:normal;
+  font-weight:700;color:rgba(255,255,255,0.75);
+}
+
+/* 4 stat cards inside hero */
+.hero-stats{
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:10px;
+}
+.edz-stat-card{
+  background:#fff;
+  border-radius:var(--r-sm);
+  padding:14px 14px 12px;
+  display:flex;align-items:center;gap:12px;
+  box-shadow:0 2px 6px rgba(0,0,0,0.12);
+  cursor:pointer;
+  transition:transform 0.15s,box-shadow 0.15s;
+}
+.edz-stat-card:hover{transform:translateY(-2px);box-shadow:0 4px 12px rgba(0,0,0,0.15);}
+.edz-stat-icon{
+  width:40px;height:40px;border-radius:9px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:17px;flex-shrink:0;
+}
+#stat-enrolled .edz-stat-icon{background:#e0f6fa;color:var(--teal);}
+#stat-rewardpoints .edz-stat-icon{background:#fff8e6;color:#c97c00;}
+#stat-badges .edz-stat-icon{background:#fdf0ee;color:var(--coral);}
+#stat-certificates .edz-stat-icon{background:#eaf7f2;color:var(--mint);}
+.edz-stat-number{
+  font-family:'Barlow Condensed',sans-serif;
+  font-size:26px;font-weight:800;
+  color:var(--charcoal);line-height:1;
+}
+.edz-stat-label{font-size:12px;color:#6b7280;margin-top:2px;font-weight:600;}
+
+/* ── SECTION HEADER ── */
+.section-hd{
+  display:flex;align-items:center;justify-content:space-between;
+  margin-bottom:12px;
+}
+.section-hd h2{
+  font-family:'Barlow Condensed',sans-serif;
+  font-size:19px;font-weight:800;
+  text-transform:uppercase;letter-spacing:0.4px;
+  color:var(--charcoal);
+}
+.see-all{
+  font-size:13px;color:var(--teal);font-weight:700;
+}
+.see-all:hover{text-decoration:underline;}
+
+/* ── CONTINUE LEARNING (prominent, full-width) ── */
+.continue-block{margin-bottom:20px;}
+.course-card-empty{
+  background:#fff;border-radius:var(--r);
+  padding:32px;text-align:center;
+  box-shadow:var(--shadow);
+  border:2px dashed var(--teal-light);
+}
+.course-card-empty .empty-ico{
+  font-size:40px;color:var(--teal);margin-bottom:12px;
+}
+.course-card-empty p{
+  font-size:15px;color:#6b7280;margin-bottom:18px;line-height:1.5;
+}
+.btn-primary{
+  background:var(--teal);color:#fff;
+  border:none;border-radius:24px;
+  padding:11px 26px;font-size:14px;font-weight:700;
+  cursor:pointer;font-family:'Source Sans Pro',sans-serif;
+  transition:background 0.15s;display:inline-flex;align-items:center;gap:8px;
+}
+.btn-primary:hover{background:var(--teal-dark);}
+
+/* ── 2-COL GRID FOR GOAL + PROFILE ── */
+.two-col{
+  display:grid;grid-template-columns:1fr 1fr;
+  gap:16px;margin-bottom:20px;
+}
+
+/* ── LEARNING GOAL CARD (teal bg, profile complete = full width) ── */
+.goal-card{
+  background:var(--teal);
+  border-radius:var(--r);
+  padding:22px;
+  box-shadow:var(--shadow);
+  display:flex;flex-direction:column;gap:14px;
+}
+.goal-card .card-hdg{
+  font-family:'Barlow Condensed',sans-serif;
+  font-size:18px;font-weight:800;
+  text-transform:uppercase;letter-spacing:0.4px;
+  color:#fff;
+}
+.goal-card .card-sub{font-size:13px;color:rgba(255,255,255,0.85);line-height:1.45;}
+.goal-tags{display:flex;flex-wrap:wrap;gap:7px;}
+.goal-tag{
+  background:rgba(255,255,255,0.18);
+  border-radius:20px;padding:4px 11px;
+  font-size:12px;color:#fff;font-weight:600;
+}
+.goal-body{display:flex;align-items:center;gap:20px;}
+.donut-wrap{position:relative;width:120px;height:120px;flex-shrink:0;}
+.donut-wrap canvas{width:120px!important;height:120px!important;}
+.donut-label{
+  position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+  text-align:center;pointer-events:none;
+}
+.donut-label .big{font-family:'Barlow Condensed',sans-serif;font-size:20px;font-weight:800;color:#fff;line-height:1;}
+.donut-label .sm{font-size:10px;color:rgba(255,255,255,0.8);}
+.goal-right{flex:1;}
+.goal-hrs{
+  font-family:'Barlow Condensed',sans-serif;
+  font-size:28px;font-weight:800;color:#fff;line-height:1;margin-bottom:3px;
+}
+.goal-subtitle{font-size:12px;color:rgba(255,255,255,0.8);margin-bottom:12px;}
+.legend{display:flex;gap:14px;margin-bottom:14px;}
+.legend-item{display:flex;align-items:center;gap:5px;font-size:12px;color:rgba(255,255,255,0.9);}
+.legend-dot{width:9px;height:9px;border-radius:50%;flex-shrink:0;}
+.btn-goal{
+  background:#fff;color:var(--teal);
+  border:none;border-radius:22px;
+  padding:9px 20px;font-size:13px;font-weight:700;
+  cursor:pointer;font-family:'Source Sans Pro',sans-serif;
+  transition:all 0.15s;
+}
+.btn-goal:hover{background:var(--yellow);color:var(--charcoal);}
+
+/* When profile is complete, goal card goes full-width */
+.goal-card.full-width{grid-column:1/-1;}
+.goal-card.full-width .goal-body{gap:40px;}
+.goal-card.full-width .donut-wrap{width:150px;height:150px;}
+.goal-card.full-width .donut-wrap canvas{width:150px!important;height:150px!important;}
+
+/* ── DEVELOPER TOGGLE BAR ── */
+.dev-toggle{
+  background:#fff;
+  border:1.5px solid var(--border);
+  border-radius:var(--r);
+  padding:12px 16px;
+  margin-bottom:18px;
+  display:flex;align-items:center;justify-content:space-between;
+  gap:12px;
+  box-shadow:var(--shadow-sm);
+}
+.dev-toggle-label{
+  display:flex;align-items:center;gap:8px;
+  font-size:13px;color:#6b7280;font-weight:600;
+}
+.dev-toggle-label i{color:var(--teal);font-size:14px;}
+.dev-toggle-label strong{color:var(--charcoal);}
+.toggle-pill{
+  display:flex;
+  background:#f3f4f6;
+  border-radius:22px;
+  padding:3px;
+  gap:2px;
+  flex-shrink:0;
+}
+.toggle-pill button{
+  border:none;background:transparent;
+  border-radius:20px;
+  padding:6px 16px;
+  font-size:12px;font-weight:700;
+  font-family:'Source Sans Pro',sans-serif;
+  color:#6b7280;cursor:pointer;
+  transition:all 0.18s;white-space:nowrap;
+}
+.toggle-pill button.on{
+  background:#fff;
+  color:var(--teal);
+  box-shadow:0 1px 4px rgba(0,0,0,0.12);
+}
+.toggle-pill button.on.incomplete-btn{color:var(--coral);}
+.toggle-pill button.on.complete-btn{color:var(--mint);}
+
+/* ── PROFILE COMPLETION CARD ── */
+.profile-card{
+  background:#fffbec;
+  border:1.5px solid #ffe089;
+  border-radius:var(--r);
+  padding:20px;
+  box-shadow:var(--shadow-sm);
+  display:flex;flex-direction:column;
+}
+.profile-card .card-hdg{
+  font-family:'Barlow Condensed',sans-serif;
+  font-size:18px;font-weight:800;
+  text-transform:uppercase;letter-spacing:0.4px;
+  color:var(--charcoal);margin-bottom:4px;
+}
+.profile-card .card-sub{font-size:13px;color:#6b7280;margin-bottom:14px;line-height:1.4;}
+.steps-list{display:flex;flex-direction:column;gap:9px;flex:1;}
+.step-row{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--charcoal);}
+.step-ico{
+  width:22px;height:22px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  flex-shrink:0;font-size:12px;
+}
+.step-ico.done{background:var(--mint);color:#fff;}
+.step-ico.pending{background:#fff;border:2px solid #d1d5db;}
+.profile-foot{
+  border-top:1px solid #ffe089;margin-top:14px;padding-top:14px;
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+}
+.progress-group{display:flex;align-items:center;gap:10px;}
+.ring-wrap{width:44px;height:44px;flex-shrink:0;}
+.progress-meta .pct{font-size:14px;font-weight:700;color:var(--charcoal);}
+.progress-meta .time{font-size:11px;color:#6b7280;margin-top:1px;}
+.btn-edit{
+  background:var(--teal);color:#fff;border:none;
+  border-radius:22px;padding:9px 18px;
+  font-size:13px;font-weight:700;white-space:nowrap;
+  cursor:pointer;font-family:'Source Sans Pro',sans-serif;
+  transition:background 0.15s;
+}
+.btn-edit:hover{background:var(--teal-dark);}
+
+/* ── UPCOMING EVENTS ── */
+.events-block{margin-bottom:20px;}
+.events-grid{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:12px;
+}
+.event-card{
+  background:#fff;border-radius:var(--r);
+  padding:16px;
+  box-shadow:var(--shadow-sm);
+  border-top:4px solid var(--teal);
+  transition:transform 0.15s,box-shadow 0.15s;
+  cursor:pointer;
+}
+.event-card:hover{transform:translateY(-2px);box-shadow:var(--shadow);}
+.event-card.ev-yellow{border-top-color:var(--yellow);}
+.event-card.ev-mint{border-top-color:var(--mint);}
+.ev-date{
+  font-size:11px;font-weight:700;color:var(--teal);
+  text-transform:uppercase;letter-spacing:0.5px;margin-bottom:5px;
+}
+.event-card.ev-yellow .ev-date{color:#c97c00;}
+.event-card.ev-mint .ev-date{color:#2e8c6e;}
+.ev-title{font-size:15px;font-weight:700;color:var(--charcoal);line-height:1.3;margin-bottom:8px;}
+.ev-meta{font-size:12px;color:#6b7280;display:flex;align-items:center;gap:5px;}
+.ev-tag{
+  display:inline-block;margin-top:8px;
+  background:var(--teal-light);color:var(--teal-dark);
+  font-size:11px;font-weight:700;
+  border-radius:12px;padding:3px 9px;
+}
+.event-card.ev-yellow .ev-tag{background:#fff8e1;color:#c97c00;}
+.event-card.ev-mint .ev-tag{background:#eaf7f2;color:#2e8c6e;}
+
+/* ── SEARCH BAR ── */
+.search-wrap{margin-bottom:20px;}
+.search-box{
+  display:flex;align-items:center;gap:10px;
+  background:#fff;border:1.5px solid var(--border);
+  border-radius:var(--r);padding:11px 16px;
+  box-shadow:var(--shadow-sm);
+}
+.search-box i{color:#9ca3af;font-size:15px;}
+.search-box input{
+  flex:1;border:none;outline:none;
+  font-family:'Source Sans Pro',sans-serif;
+  font-size:14px;color:var(--charcoal);background:transparent;
+}
+.search-box input::placeholder{color:#9ca3af;}
+
+/* ── MOBILE NAV ── */
+.mob-nav{
+  display:none;
+  position:fixed;bottom:0;left:0;right:0;
+  background:var(--charcoal);z-index:50;
+  padding:6px 0 8px;
+}
+.mob-nav-inner{display:flex;justify-content:space-around;}
+.mob-item{
+  display:flex;flex-direction:column;align-items:center;gap:3px;
+  color:rgba(255,255,255,0.45);font-size:11px;padding:4px 8px;cursor:pointer;
+}
+.mob-item.active{color:var(--teal);}
+.mob-item i{font-size:18px;}
+
+/* ── RESPONSIVE ── */
+@media(max-width:960px){
+  .sidebar{display:none;}
+  .main{padding:16px 14px 80px;}
+  .hero-stats{grid-template-columns:repeat(2,1fr);}
+  .hero-top{flex-direction:column;gap:12px;}
+  .hero-quote{max-width:100%;}
+  .two-col{grid-template-columns:1fr;}
+  .events-grid{grid-template-columns:1fr 1fr;}
+  .mob-nav{display:block;}
+}
+@media(max-width:520px){
+  .hero-stats{grid-template-columns:repeat(2,1fr);}
+  .events-grid{grid-template-columns:1fr;}
+  .greeting{font-size:22px;}
+  .hero-text .hero-heading{font-size:22px;}
+}
+</style>
+</head>
+<body>
+<div class="shell">
+
+<!-- ════ SIDEBAR ════ -->
+<nav class="sidebar" role="navigation" aria-label="Main navigation">
+  <div class="sidebar-brand">
+    <div class="brand-mark" aria-hidden="true">f*</div>
+    <div class="brand-text">Firki<small>Teach For India Online</small></div>
+  </div>
+  <div class="sidebar-nav">
+    <a href="#" class="nav-link active" aria-current="page">
+      <i class="fa fa-tachometer-alt" aria-hidden="true"></i> Dashboard
+    </a>
+    <a href="#" class="nav-link">
+      <i class="fa fa-book-open" aria-hidden="true"></i> My Learning
+    </a>
+    <a href="#" class="nav-link">
+      <i class="fa fa-book" aria-hidden="true"></i> Courses
+    </a>
+    <a href="#" class="nav-link">
+      <i class="fa fa-laptop" aria-hidden="true"></i> Programs
+    </a>
+    <a href="#" class="nav-link">
+      <i class="fa fa-folder-open" aria-hidden="true"></i> Resources
+    </a>
+    <a href="#" class="nav-link">
+      <i class="fa fa-calendar-alt" aria-hidden="true"></i> Calendar
+    </a>
+  </div>
+  <div class="sidebar-bottom">
+    <div class="user-avatar" aria-hidden="true">RK</div>
+    <div class="user-info">
+      <div class="name">Rucha Kulkarni</div>
+      <div class="role">Fellow · Teacher</div>
+    </div>
+  </div>
+</nav>
+
+<!-- ════ MAIN ════ -->
+<main class="main" id="main-content" role="main">
+
+  <!-- TOP GREETING -->
+  <div class="topbar">
+    <h1 class="greeting">Welcome back, <em>Rucha</em> 👋</h1>
+    <div class="topbar-icons">
+      <button class="icon-btn" aria-label="Notifications">
+        <i class="fa fa-bell" aria-hidden="true"></i>
+      </button>
+      <button class="icon-btn" aria-label="Search">
+        <i class="fa fa-search" aria-hidden="true"></i>
+      </button>
+    </div>
+  </div>
+
+  <!-- ══ HERO BANNER ══ -->
+  <section class="hero-banner" aria-label="Welcome section">
+
+    <!-- Heading + quote row -->
+    <div class="hero-top">
+      <div class="hero-text">
+        <h2 class="hero-heading">You've built a great streak — keep it going!</h2>
+        <p class="hero-sub">There are new courses waiting that match what you've been learning. Explore one today.</p>
+      </div>
+      <div class="hero-quote">
+        <blockquote>
+          "The more that you read, the more things you will know."
+          <cite>— Dr. Seuss</cite>
+        </blockquote>
+      </div>
+    </div>
+
+    <!-- 4 stat cards -->
+    <div class="hero-stats" role="list" aria-label="Your learning at a glance">
+      <a href="#" class="edz-stat-card" id="stat-enrolled" role="listitem" aria-label="6 courses enrolled">
+        <div class="edz-stat-icon" aria-hidden="true"><i class="fa fa-book-open"></i></div>
+        <div>
+          <div class="edz-stat-number">6</div>
+          <div class="edz-stat-label">Enrolled</div>
+        </div>
+      </a>
+      <a href="#" class="edz-stat-card" id="stat-rewardpoints" role="listitem" aria-label="13 reward points">
+        <div class="edz-stat-icon" aria-hidden="true"><i class="fa fa-star"></i></div>
+        <div>
+          <div class="edz-stat-number">13</div>
+          <div class="edz-stat-label">Rewards</div>
+        </div>
+      </a>
+      <a href="#" class="edz-stat-card" id="stat-badges" role="listitem" aria-label="0 badges earned">
+        <div class="edz-stat-icon" aria-hidden="true"><i class="fa fa-award"></i></div>
+        <div>
+          <div class="edz-stat-number">0</div>
+          <div class="edz-stat-label">Badges</div>
+        </div>
+      </a>
+      <a href="#" class="edz-stat-card" id="stat-certificates" role="listitem" aria-label="3 certificates earned">
+        <div class="edz-stat-icon" aria-hidden="true"><i class="fa fa-certificate"></i></div>
+        <div>
+          <div class="edz-stat-number">3</div>
+          <div class="edz-stat-label">Certificates</div>
+        </div>
+      </a>
+    </div>
+
+  </section><!-- /hero-banner -->
+
+  <!-- ══ DEVELOPER STATE TOGGLE ══ -->
+  <div class="dev-toggle" role="region" aria-label="Developer preview toggle">
+    <div class="dev-toggle-label">
+      <i class="fa fa-code" aria-hidden="true"></i>
+      <span><strong>Dev preview:</strong> Toggle profile completion state</span>
+    </div>
+    <div class="toggle-pill" role="group" aria-label="Profile state">
+      <button class="incomplete-btn" id="btn-incomplete" onclick="setState('incomplete')" aria-pressed="true">
+        ⚠ Profile incomplete
+      </button>
+      <button class="complete-btn on" id="btn-complete" onclick="setState('complete')" aria-pressed="false">
+        ✓ Profile complete
+      </button>
+    </div>
+  </div>
+
+  <!-- ══ SEARCH ══ -->
+  <div class="search-wrap" role="search">
+    <div class="search-box">
+      <i class="fa fa-search" aria-hidden="true"></i>
+      <input type="text" placeholder="Search courses or programs…" aria-label="Search courses or programs">
+    </div>
+  </div>
+
+  <!-- ══ CONTINUE LEARNING (first content block, prominent) ══ -->
+  <section class="continue-block" aria-labelledby="continue-hd">
+    <div class="section-hd">
+      <h2 id="continue-hd">Continue learning</h2>
+      <a href="#" class="see-all" aria-label="Go to My Learning">My Learning →</a>
+    </div>
+    <div class="course-card-empty" role="status">
+      <div class="empty-ico" aria-hidden="true"><i class="fa fa-book-open"></i></div>
+      <p>You haven't started your learning journey yet.<br>Visit My Learning to find a course and get started.</p>
+      <button class="btn-primary" aria-label="Go to My Learning to browse courses">
+        Go to My Learning <i class="fa fa-arrow-right" aria-hidden="true"></i>
+      </button>
+    </div>
+  </section>
+
+  <!-- ══ 2-COL: LEARNING GOAL + PROFILE COMPLETE ══ -->
+  <!-- Profile is shown here in its COMPLETED state as per requirements -->
+  <div class="two-col" id="goal-profile-row">
+
+    <!-- Learning Goal card -->
+    <section class="goal-card" id="goalCard" aria-labelledby="goal-hd">
+      <div>
+        <div class="card-hdg" id="goal-hd">
+          <i class="fa fa-bullseye" aria-hidden="true"></i> Add a yearly learning goal
+        </div>
+        <div class="card-sub" style="margin-top:4px;">NEP recommends at least 50 learning hours per year — earn a badge when you hit it!</div>
+      </div>
+      <div class="goal-tags" aria-label="Goal highlights">
+        <span class="goal-tag">⭐ NEP recommended</span>
+        <span class="goal-tag">+ 50 hrs / year</span>
+        <span class="goal-tag">🏅 Badge on completion</span>
+      </div>
+      <div class="goal-body">
+        <div class="donut-wrap" role="img" aria-label="0 of 50 learning hours completed">
+          <canvas id="goalDonut"></canvas>
+          <div class="donut-label">
+            <div class="big">0</div>
+            <div class="sm">of 50 hrs</div>
+          </div>
+        </div>
+        <div class="goal-right">
+          <div class="goal-hrs">0 / 50 hr</div>
+          <div class="goal-subtitle">No learning hours logged yet</div>
+          <div class="legend" aria-hidden="true">
+            <div class="legend-item">
+              <div class="legend-dot" style="background:#5CC09F;"></div> Completed
+            </div>
+            <div class="legend-item">
+              <div class="legend-dot" style="background:rgba(255,255,255,0.28);"></div> Remaining
+            </div>
+          </div>
+          <button class="btn-goal" aria-label="Set your yearly learning goal">
+            Set your learning goal →
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Profile Completion Card — shown in COMPLETED state -->
+    <section class="profile-card" id="profileCard" aria-labelledby="profile-hd">
+      <div class="card-hdg" id="profile-hd">
+        <i class="fa fa-user-circle" aria-hidden="true" style="color:var(--teal);"></i> Complete your profile
+      </div>
+      <div class="card-sub">A complete profile helps us recommend courses and make your learning experience more meaningful!</div>
+
+      <div class="steps-list" role="list" aria-label="Profile completion checklist">
+        <div class="step-row" role="listitem">
+          <div class="step-ico done" aria-label="Completed"><i class="fa fa-check" aria-hidden="true"></i></div>
+          <span>About You</span>
+        </div>
+        <div class="step-row" role="listitem">
+          <div class="step-ico done" aria-label="Completed"><i class="fa fa-check" aria-hidden="true"></i></div>
+          <span>Work Experience</span>
+        </div>
+        <div class="step-row" role="listitem">
+          <div class="step-ico done" aria-label="Completed"><i class="fa fa-check" aria-hidden="true"></i></div>
+          <span>Mobile Number</span>
+        </div>
+        <div class="step-row" role="listitem">
+          <div class="step-ico done" aria-label="Completed"><i class="fa fa-check" aria-hidden="true"></i></div>
+          <span>Education</span>
+        </div>
+        <div class="step-row" role="listitem">
+          <div class="step-ico done" aria-label="Completed"><i class="fa fa-check" aria-hidden="true"></i></div>
+          <span>Course Preference</span>
+        </div>
+        <div class="step-row" role="listitem">
+          <div class="step-ico done" aria-label="Completed"><i class="fa fa-check" aria-hidden="true"></i></div>
+          <span>Subject</span>
+        </div>
+        <div class="step-row" role="listitem">
+          <div class="step-ico done" aria-label="Completed"><i class="fa fa-check" aria-hidden="true"></i></div>
+          <span>Current Role</span>
+        </div>
+      </div>
+
+      <div class="profile-foot">
+        <div class="progress-group">
+          <div class="ring-wrap">
+            <svg width="44" height="44" viewBox="0 0 44 44" role="img" aria-label="Profile 100% complete">
+              <circle cx="22" cy="22" r="18" fill="none" stroke="#e5e7eb" stroke-width="4"/>
+              <circle cx="22" cy="22" r="18" fill="none" stroke="#00B3C8" stroke-width="4"
+                stroke-dasharray="113.1 0"
+                stroke-dashoffset="0" stroke-linecap="round"
+                transform="rotate(-90 22 22)"/>
+              <text x="22" y="26" text-anchor="middle" font-size="9" font-weight="700" fill="#30302F">100%</text>
+            </svg>
+          </div>
+          <div class="progress-meta">
+            <div class="pct">All 7 steps complete</div>
+            <div class="time">Profile is complete 🎉</div>
+          </div>
+        </div>
+        <a href="#" class="btn-edit" aria-label="View or edit your profile">
+          View Profile
+        </a>
+      </div>
+    </section>
+
+  </div><!-- /two-col -->
+
+  <!-- ══ UPCOMING EVENTS ══ -->
+  <section class="events-block" aria-labelledby="events-hd">
+    <div class="section-hd">
+      <h2 id="events-hd">Upcoming events</h2>
+      <a href="#" class="see-all" aria-label="View all upcoming events on the calendar">View all →</a>
+    </div>
+    <div class="events-grid" role="list">
+
+      <article class="event-card" role="listitem" tabindex="0" aria-label="Classroom Management Workshop, Thursday 19 June, 3pm to 4:30pm">
+        <div class="ev-date"><i class="fa fa-calendar-alt" aria-hidden="true"></i> Thu 19 Jun 2026</div>
+        <div class="ev-title">Classroom Management Workshop</div>
+        <div class="ev-meta"><i class="fa fa-clock" aria-hidden="true"></i> 3:00 PM – 4:30 PM</div>
+        <span class="ev-tag">Online</span>
+      </article>
+
+      <article class="event-card ev-yellow" role="listitem" tabindex="0" aria-label="Assessment Strategies Webinar, Monday 23 June, 11am to noon">
+        <div class="ev-date"><i class="fa fa-calendar-alt" aria-hidden="true"></i> Mon 23 Jun 2026</div>
+        <div class="ev-title">Assessment Strategies Webinar</div>
+        <div class="ev-meta"><i class="fa fa-clock" aria-hidden="true"></i> 11:00 AM – 12:00 PM</div>
+        <span class="ev-tag">Webinar</span>
+      </article>
+
+      <article class="event-card ev-mint" role="listitem" tabindex="0" aria-label="Fellowship Check-in Batch 2025, Wednesday 25 June, 5pm to 6pm">
+        <div class="ev-date"><i class="fa fa-calendar-alt" aria-hidden="true"></i> Wed 25 Jun 2026</div>
+        <div class="ev-title">Fellowship Check-in — Batch 2025</div>
+        <div class="ev-meta"><i class="fa fa-clock" aria-hidden="true"></i> 5:00 PM – 6:00 PM</div>
+        <span class="ev-tag">Live session</span>
+      </article>
+
+    </div>
+  </section>
+
+</main><!-- /main -->
+
+</div><!-- /shell -->
+
+<!-- ══ MOBILE BOTTOM NAV ══ -->
+<nav class="mob-nav" role="navigation" aria-label="Mobile navigation">
+  <div class="mob-nav-inner">
+    <div class="mob-item active" aria-current="page" role="link">
+      <i class="fa fa-tachometer-alt" aria-hidden="true"></i><span>Dashboard</span>
+    </div>
+    <div class="mob-item" role="link">
+      <i class="fa fa-book-open" aria-hidden="true"></i><span>My Learning</span>
+    </div>
+    <div class="mob-item" role="link">
+      <i class="fa fa-book" aria-hidden="true"></i><span>Courses</span>
+    </div>
+    <div class="mob-item" role="link">
+      <i class="fa fa-laptop" aria-hidden="true"></i><span>Programs</span>
+    </div>
+    <div class="mob-item" role="link">
+      <i class="fa fa-folder-open" aria-hidden="true"></i><span>Resources</span>
+    </div>
+  </div>
+</nav>
+
+<script>
+var donutChart = null;
+
+function initDonut(){
+  var ctx = document.getElementById('goalDonut');
+  if(!ctx) return;
+  if(donutChart){ donutChart.destroy(); donutChart = null; }
+  donutChart = new Chart(ctx, {
+    type:'doughnut',
+    data:{
+      labels:['Completed','Remaining'],
+      datasets:[{
+        data:[0,50],
+        backgroundColor:['#5CC09F','rgba(255,255,255,0.22)'],
+        borderWidth:0,
+        hoverOffset:0
+      }]
+    },
+    options:{
+      cutout:'72%',
+      plugins:{legend:{display:false},tooltip:{enabled:false}},
+      responsive:false,
+      animation:{duration:800,easing:'easeOutQuart'}
+    }
+  });
+}
+
+function setState(state){
+  var profileCard = document.getElementById('profileCard');
+  var goalCard    = document.getElementById('goalCard');
+  var row         = document.getElementById('goal-profile-row');
+  var btnI        = document.getElementById('btn-incomplete');
+  var btnC        = document.getElementById('btn-complete');
+
+  if(state === 'complete'){
+    /* Profile complete: hide profile card, expand goal card full-width */
+    profileCard.style.display = 'none';
+    goalCard.classList.add('full-width');
+    btnC.classList.add('on');
+    btnI.classList.remove('on');
+    btnC.setAttribute('aria-pressed','true');
+    btnI.setAttribute('aria-pressed','false');
+  } else {
+    /* Profile incomplete: show both cards side by side */
+    profileCard.style.display = '';
+    goalCard.classList.remove('full-width');
+    btnI.classList.add('on');
+    btnC.classList.remove('on');
+    btnI.setAttribute('aria-pressed','true');
+    btnC.setAttribute('aria-pressed','false');
+  }
+
+  /* Redraw donut after layout shift */
+  setTimeout(initDonut, 60);
+}
+
+/* Boot: start in "complete" state (profile card hidden) */
+window.addEventListener('DOMContentLoaded', function(){
+  setState('complete');
+});
+</script>
+</body>
+</html>
